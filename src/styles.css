@@ -88,6 +88,15 @@ main { display: flex; flex-direction: column; align-items: center; justify-conte
 .final.with-bonus { --size: min(11svh, 4vw, 84px); }
 .plus { width: 0.6em; text-align: center; font-weight: 600; font-size: 0.6em; color: var(--muted); }
 
+/* 좁은 화면에서 추첨 중에 보이는 게임별 번호 */
+.drawn-games { display: none; position: absolute; left: 50%; bottom: 100px; transform: translateX(-50%); padding: 8px; border-radius: 24px; }
+.game-tabs { display: flex; gap: 4px; margin-bottom: 8px; }
+.game-tabs button { flex: 1; height: 36px; padding: 0; border-radius: 16px; font-size: 14px; font-weight: 700; }
+.game-tabs button[aria-pressed='true'] { background: var(--accent); color: #fff; }
+.game-tabs button:disabled { color: var(--muted); opacity: 0.6; cursor: default; }
+.drawn-balls { --size: min(34px, 8.8vw); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: var(--size); line-height: 1; padding: 0 4px; }
+.empty { width: var(--size); height: var(--size); border-radius: 50%; border: 1.5px dashed rgb(86 91 107 / 0.45); flex: none; }
+
 /* 조작부 */
 footer { display: flex; justify-content: center; gap: 12px; padding: 0 20px 28px; }
 .btn:disabled { opacity: 0.7; cursor: default; }
@@ -176,9 +185,11 @@ th { color: var(--muted); font-size: 14px; font-weight: 500; white-space: nowrap
 
 @media (min-width: 861px) { .display:has(.unit) { font-size: clamp(60px, 8.6vw, 124px); padding: 0.08em 0; } }
 @media (max-width: 1180px) { .result main { align-items: flex-end; padding-right: 4vw; } }
-@media (max-width: 1080px) { .done-games { display: none; } }
+@media (max-width: 1080px) { .done-games { display: none; } .drawn-games { display: block; } .draw .machine { --safe-bottom: 200px; } }
 @media (max-width: 860px) {
   .machine { --safe-top: 150px; --safe-bottom: 92px; }
+  .draw .machine { --safe-bottom: 188px; }
+  .drawn-games { bottom: calc(78px + env(safe-area-inset-bottom)); }
   .stage { grid-template-rows: auto auto 1fr auto; }
   header { padding: 16px 20px 0; } h1 { font-size: 17px; } h1, header p { white-space: nowrap; } header p { font-size: 12px; } nav { gap: 6px; } .pill { padding: 8px 11px; font-size: 13px; }
   /* 세로 공간을 아끼려고 큰 글씨 옆에 설명을 둔다 */

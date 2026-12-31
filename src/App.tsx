@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DrawnGames } from './components/DrawnGames.tsx';
 import { FrequencyChart } from './components/FrequencyChart.tsx';
 import { GeneratorForm } from './components/GeneratorForm.tsx';
 import { MachineView } from './components/MachineView.tsx';
@@ -85,6 +86,8 @@ export function App() {
       <StageTitle stage={stage} show={show} />
       <main>{stage.phase === 'result' && <Tickets games={games} bonus={bonus} className="final" />}</main>
       {stage.phase === 'draw' && <Tickets games={games.slice(0, stage.game)} className="done-games" />}
+      {/* 다음 게임이 시작되면 key가 바뀌어 새 게임 번호로 돌아온다 */}
+      {stage.phase === 'draw' && <DrawnGames key={stage.game} games={games} current={stage.game} drawn={stage.drawn} bonus={bonus} />}
 
       <footer>
         {stage.phase === 'intro' && (

@@ -49,6 +49,7 @@ export class LottoMachine {
   private previous = 0;
   private visible = true;
   private wide = { distance: 14, lookY: 0 };
+  private wideTarget = { ...this.wide };
   private closeDistance = { 6: 7, 7: 7 };
   private resizeObserver: ResizeObserver;
   private listeners = new AbortController();
@@ -248,6 +249,8 @@ export class LottoMachine {
     this.clock += dt;
     const close = this.phase === 'closeUp' || this.phase === 'done' ? 1 : 0;
     this.closeUp = this.calm ? close : MathUtils.damp(this.closeUp, close, 3.2, dt);
+    for (const key of ['distance', 'lookY'] as const)
+      this.wide[key] = this.calm ? this.wideTarget[key] : MathUtils.damp(this.wide[key], this.wideTarget[key], 4, dt);
     this.yaw = MathUtils.damp(this.yaw, this.yawTarget, 6, dt);
     const sway = this.calm ? 0 : Math.sin(this.clock * 0.35) * 0.07;
     const angle = (this.yaw + sway) * (1 - this.closeUp), { distance, lookY } = this.wide;
@@ -259,16 +262,25 @@ export class LottoMachine {
     this.camera.lookAt(wideLook.lerp(closeLook, this.closeUp));
   }
 
-  /** 글씨와 버튼을 뺀 영역 안에 추첨기 전체가 들어오도록 거리를 정한다 */
   private resize() {
     const { clientWidth: width, clientHeight: height } = this.canvas;
     if (!width || !height) return;
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.renderer.setSize(width, height, false);
+    this.camera.aspect = width / height;
+    this.camera.updateProjectionMatrix();
+    this.fit();
+    this.wide = { ...this.wideTarget }; // 창 크기가 바뀔 때는 바로 맞춘다
+  }
+
+  /** 글씨와 버튼을 뺀 영역 안에 추첨기 전체가 들어오도록 거리를 정한다 */
+  fit() {
+    const { clientWidth: width, clientHeight: height } = this.canvas;
+    if (!width || !height) return;
     const style = getComputedStyle(this.canvas);
     const top = parseFloat(style.getPropertyValue('--safe-top')) || 0, bottom = parseFloat(style.getPropertyValue('--safe-bottom')) || 0;
     const visibleHeight = Math.max((7 * height) / Math.max(120, height - top - bottom), (6.2 * height) / width);
-    this.wide = {
+    this.wideTarget = {
       distance: visibleHeight / 2 / Math.tan(MathUtils.degToRad(FIELD_OF_VIEW / 2)) + 1.2,
       lookY: 0.1 + ((top - bottom) / 2 / height) * visibleHeight,
     };
@@ -276,8 +288,6 @@ export class LottoMachine {
     const closeDistance = (ballsWidth: number) => Math.max(4.4, (ballsWidth * height) / width) / 2 / Math.tan(MathUtils.degToRad(FIELD_OF_VIEW / 2));
     // 넓은 화면에서는 왼쪽 글씨가 공에 가리지 않도록 더 넓게 잡는다 (860px는 styles.css의 모바일 기준)
     this.closeDistance = width > 860 ? { 6: closeDistance(7.9), 7: closeDistance(8.6) } : { 6: closeDistance(4.2), 7: closeDistance(4.7) };
-    this.camera.aspect = width / height;
-    this.camera.updateProjectionMatrix();
   }
 
   private listenToDrag() {

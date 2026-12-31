@@ -52,7 +52,10 @@ export function MachineView({ games, bonus, running, speed, visible, ...events }
   }, []);
 
   useEffect(() => { machine.current?.load(games, bonus); }, [games, bonus]);
-  useEffect(() => { if (running) machine.current?.start(); }, [running]);
+  useEffect(() => {
+    machine.current?.fit(); // 추첨 중에는 아래쪽에 번호 줄이 생겨 쓸 수 있는 높이가 달라진다
+    if (running) machine.current?.start();
+  }, [running]);
   useEffect(() => { if (machine.current) machine.current.speed = speed; }, [speed]);
   useEffect(() => { machine.current?.setVisible(visible); }, [visible]);
 
