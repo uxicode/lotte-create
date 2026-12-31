@@ -25,8 +25,7 @@ npm run build                                 # 타입 검사 후 dist/에 배�
 npm run preview                               # 빌드 결과 확인
 npm test                                      # 테스트 (Vitest)
 npm run typecheck                             # 타입 검사만
-npm run update-data                           # 2023년 1월부터 최신 회차까지 갱신
-npm run update-data -- --to 2026-08-31        # 처음 데이터(2026년 8월까지)로 되돌리기
+npm run update-data                           # 빠진 최신 회차만 동행복권에서 받아 저장
 ```
 
 `update-data`는 TypeScript 파일을 Node.js로 직접 실행하므로 Node.js 22.18 이상이 필요합니다.
@@ -39,4 +38,13 @@ npm run update-data -- --to 2026-08-31        # 처음 데이터(2026년 8월까
 - `src/data/draws.json`: 추첨 데이터와 검정 결과 (자동 생성)
 - `scripts/update-data.ts`: 데이터 갱신
 
-데이터는 비공식 공개 자료(smok95.github.io)에서 받습니다. 누락과 번호 오류는 검사하지만, 공식 기록과 대조하지는 않습니다.
+## 추첨 데이터
+
+앱은 `src/data/draws.json`만 읽습니다. 개발 서버(`npm run dev`)에서 페이지를 열면 마지막으로 저장된 회차의 날짜를 확인합니다.
+
+- 지난주 회차까지 저장되어 있으면 동행복권에 접속하지 않습니다.
+- 토요일 21시(한국 시간)가 지나 새 회차가 있으면 그 회차만 동행복권에서 받아 `draws.json`에 저장합니다. 여러 주가 빠졌으면 한 회차씩 차례로 받습니다.
+- 접속에 실패하면 기존 데이터를 그대로 두고, 10분이 지난 뒤 페이지를 열 때 다시 시도합니다.
+
+빌드한 파일(`dist/`)은 데이터를 스스로 갱신하지 못하므로, 갱신한 뒤 다시 빌드해야 합니다.
+1255회까지는 비공식 공개 자료(smok95.github.io)에서 받았습니다. 동행복권 주소는 공개 API로 안내된 것이 아니어서 바뀔 수 있습니다.
