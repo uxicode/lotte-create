@@ -69,7 +69,7 @@ export function App() {
     <div className={`stage ${stage.phase}`}>
       <div className="backdrop" aria-hidden="true"><i /><i /><i /><i /></div>
       {machine !== 'unsupported' && (
-        <MachineView games={games} bonus={bonus} running={stage.phase === 'draw'} speed={speed} visible={stage.phase !== 'result'}
+        <MachineView games={games} bonus={bonus} running={stage.phase === 'draw'} speed={speed} visible={stage.phase !== 'result' && !panel}
           onReady={() => setMachine('ready')} onUnsupported={() => setMachine('unsupported')}
           onGameStart={(game) => setStage({ phase: 'draw', game, drawn: [] })} onBall={handleBall} onFinish={showResult} />
       )}
@@ -114,7 +114,7 @@ export function App() {
       </footer>
 
       <Sheet title="지난 회차" open={panel === 'past'} onClose={() => setPanel(null)}>
-        <PastRounds draws={draws} selected={round?.[0]} onSelect={replay} onLeave={() => prepare(options)} />
+        {panel === 'past' && <PastRounds draws={draws} selected={round?.[0]} onSelect={replay} onLeave={() => prepare(options)} />}
       </Sheet>
       <Sheet title="설정" open={panel === 'settings'} onClose={() => setPanel(null)}>
         <GeneratorForm onGenerate={applySettings} />

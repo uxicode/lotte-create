@@ -55,6 +55,8 @@ export class LottoMachine {
   private listeners = new AbortController();
   private canvas: HTMLCanvasElement;
   private events: MachineEvents;
+  /** 휴대폰은 메모리가 적어 그림과 그림자를 작게 만든다. 공도 작게 보이므로 차이가 드러나지 않는다. */
+  private small = matchMedia('(max-width: 860px)').matches;
   private calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   constructor(canvas: HTMLCanvasElement, events: MachineEvents) {
@@ -73,7 +75,7 @@ export class LottoMachine {
     const key = new DirectionalLight('#ffffff', 1.7);
     key.position.set(-4, 8, 7);
     key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.mapSize.setScalar(this.small ? 1024 : 2048);
     key.shadow.radius = 5;
     key.shadow.bias = -0.001;
     key.shadow.normalBias = 0.06;
@@ -134,7 +136,7 @@ export class LottoMachine {
   private createBalls(): Group {
     const group = new Group(), geometry = new SphereGeometry(BALL_RADIUS, 40, 28);
     for (let n = 1; n <= 45; n++) {
-      const material = new MeshPhysicalMaterial({ map: createBallTexture(n), roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.12 });
+      const material = new MeshPhysicalMaterial({ map: createBallTexture(n, this.small ? 0.5 : 1), roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.12 });
       const mesh = new Mesh(geometry, material);
       mesh.castShadow = true;
       mesh.quaternion.random();
@@ -271,6 +273,7 @@ export class LottoMachine {
     this.camera.updateProjectionMatrix();
     this.fit();
     this.wide = { ...this.wideTarget }; // 창 크기가 바뀔 때는 바로 맞춘다
+    if (!this.visible) this.renderer.render(this.scene, this.camera); // 크기를 바꾸면 화면이 지워진다
   }
 
   /** 글씨와 버튼을 뺀 영역 안에 추첨기 전체가 들어오도록 거리를 정한다 */

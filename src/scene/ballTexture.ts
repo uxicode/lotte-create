@@ -4,11 +4,12 @@ import { ballColor } from '../lib/balls.ts';
 const WIDTH = 1024, HEIGHT = 512;
 
 /** 공의 앞뒤에 번호를 찍는다. 가로 1/4 지점이 정면(+z)이다. */
-export function createBallTexture(n: number): CanvasTexture {
+export function createBallTexture(n: number, scale = 1): CanvasTexture {
   const canvas = document.createElement('canvas');
-  canvas.width = WIDTH;
-  canvas.height = HEIGHT;
+  canvas.width = WIDTH * scale;
+  canvas.height = HEIGHT * scale;
   const c = canvas.getContext('2d')!;
+  c.scale(scale, scale);
   c.fillStyle = ballColor(n);
   c.fillRect(0, 0, WIDTH, HEIGHT);
   c.textAlign = 'center';
